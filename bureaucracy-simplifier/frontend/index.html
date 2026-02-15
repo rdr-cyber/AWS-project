@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Bureaucracy Simplifier</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1>🤖 AI Bureaucracy Simplifier</h1>
+            <p>
+                Paste a government notice or official document below to get
+                simple, actionable guidance.
+            </p>
+        </div>
+    </header>
+
+    <main>
+        <section class="input-section">
+            <label for="documentInput">
+                Government Document Text
+            </label>
+            <textarea
+                id="documentInput"
+                rows="10"
+                placeholder="Paste government notice, circular, or form instructions here...&#10;&#10;Example: How to apply for passport renewal, income tax filing requirements, etc."
+            ></textarea>
+        </section>
+
+        <!-- Privacy consent section -->
+        <section id="consentSection">
+            <label class="consent-label">
+                <input type="checkbox" id="consentCheckbox">
+                <span class="consent-text">I confirm that I am uploading only sample or non-personal documents. Files will be auto-deleted after processing.</span>
+            </label>
+        </section>
+
+        <section class="button-section">
+            <button id="simplifyBtn" disabled>
+                <span class="btn-text">Simplify Document</span>
+                <span class="btn-loading" style="display: none;">Processing...</span>
+            </button>
+            <button id="clearBtn" class="secondary-btn">
+                Clear
+            </button>
+        </section>
+
+        <!-- Status display -->
+        <div id="status-display" class="status-message"></div>
+
+        <section class="output-section">
+            <h2>📝 Simplified Output</h2>
+            <div id="output" class="output-content">
+                <p class="placeholder-text">Your simplified document will appear here...</p>
+            </div>
+        </section>
+
+        <!-- Demo Mode Indicator -->
+        <div id="demoModeIndicator" class="demo-indicator">
+            <span class="demo-badge">🧪 Demo Mode</span>
+            <span class="demo-text">Running locally with sample knowledge base</span>
+        </div>
+    </main>
+
+    <footer>
+        <div class="disclaimer">
+            <p><strong>⚠️ Disclaimer:</strong> This tool provides simplified information only. Users must verify details from official government sources.</p>
+        </div>
+        <div class="trust-signals">
+            <span>🔒 We use only public sample data</span>
+            <span>🗑️ Auto-delete documents after processing</span>
+            <span>❌ No government affiliation</span>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+
+</body>
+</html>

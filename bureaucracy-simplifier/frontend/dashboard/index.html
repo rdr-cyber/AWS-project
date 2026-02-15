@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bureaucracy Simplifier - Judge Dashboard</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --primary-hover: #1558b0;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --bg-light: #f5f6f7;
+            --bg-white: #ffffff;
+            --text-primary: #222;
+            --text-secondary: #555;
+            --text-muted: #777;
+            --border-color: #ddd;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: var(--bg-white);
+            padding: 25px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+            font-size: 24px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.active {
+            background-color: var(--danger-color);
+        }
+
+        .refresh-info {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: var(--radius-md);
+            padding: 18px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .metric-title {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .metric-description {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: var(--radius-md);
+            background-color: #f8f9fa;
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            font-size: 18px;
+            margin: 0 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .health-indicator {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .healthy { background-color: var(--success-color); }
+        .degraded { background-color: var(--warning-color); color: #212529; }
+        .unhealthy { background-color: var(--danger-color); }
+        .loading { background-color: #6c757d; }
+
+        .trend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .trend-item:last-child {
+            border-bottom: none;
+        }
+
+        .trend-up { color: var(--success-color); }
+        .trend-down { color: var(--danger-color); }
+        .trend-stable { color: var(--text-muted); }
+
+        .explainability-section {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: var(--radius-sm);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .explainability-section h4 {
+            margin: 0 0 10px 0;
+            color: var(--text-primary);
+            font-size: 15px;
+        }
+
+        .explainability-section p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+
+        .demo-notice {
+            background: linear-gradient(90deg, #fff3e0 0%, #e3f2fd 100%);
+            border: 1px dashed #f57c00;
+            border-radius: var(--radius-md);
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .demo-notice strong {
+            color: #f57c00;
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading .metric-value {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Bureaucracy Simplifier - Judge Dashboard</h1>
+            <p>Real-time system metrics and observability data</p>
+        </header>
+
+        <div class="demo-notice">
+            <strong>🧪 Demo Mode</strong> - Showing simulated metrics for prototype demonstration
+        </div>
+        
+        <div class="controls">
+            <button id="refreshBtn">🔄 Refresh Data</button>
+            <button id="refreshLiveBtn">▶️ Auto-refresh (5s)</button>
+            <span id="refreshStatus" class="refresh-info">Last updated: Never</span>
+        </div>
+        
+        <div class="metrics-grid" id="metricsGrid">
+            <!-- Metrics will be populated here -->
+        </div>
+        
+        <div class="section">
+            <h3 class="section-title">🏥 System Health</h3>
+            <div style="margin-bottom: 20px;">
+                <span class="metric-title">Overall Health: </span>
+                <span id="healthStatus" class="health-indicator loading">Loading...</span>
+            </div>
+            <div>
+                <h4 style="margin: 0 0 10px 0; font-size: 14px; color: var(--text-secondary);">Trend Indicators</h4>
+                <div id="trendsList"></div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3 class="section-title">🔍 Explainability Panel</h3>
+            <div class="explainability-section">
+                <h4>How Decisions Are Made</h4>
+                <p id="howDecisionsMade">Our system uses Retrieval-Augmented Generation (RAG) to combine user queries with our knowledge base of government document samples. The AI model (Anthropic Claude) then generates simplified explanations based only on the retrieved context.</p>
+            </div>
+            
+            <div class="explainability-section">
+                <h4>What Data Is Used</h4>
+                <p id="whatDataUsed">We use only public government document samples and synthetic datasets based on official guidelines. No personal data or real government documents are stored permanently.</p>
+            </div>
+            
+            <div class="explainability-section">
+                <h4>What AI Cannot Do</h4>
+                <p id="whatAICannotDo">Our AI cannot provide legal advice, make official decisions, guarantee accuracy of information, or replace official government processes. It serves only as a simplification aid for understanding complex bureaucratic language.</p>
+            </div>
+            
+            <div class="explainability-section">
+                <h4>Limitations</h4>
+                <p id="limitations">The system relies on the quality and coverage of our knowledge base. Information may not reflect the latest policy changes. All results should be verified with official government sources.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Demo mode - generates simulated data
+        const DEMO_MODE = true;
+        const API_ENDPOINT = 'PASTE_YOUR_API_URL_HERE/dashboard/judge';
+        
+        // Auto-refresh interval
+        let autoRefreshInterval = null;
+        let refreshCount = 0;
+        
+        // DOM elements
+        const metricsGrid = document.getElementById('metricsGrid');
+        const healthStatus = document.getElementById('healthStatus');
+        const trendsList = document.getElementById('trendsList');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const refreshLiveBtn = document.getElementById('refreshLiveBtn');
+        const refreshStatus = document.getElementById('refreshStatus');
+        
+        // Event listeners
+        refreshBtn.addEventListener('click', loadDashboardData);
+        refreshLiveBtn.addEventListener('click', toggleAutoRefresh);
+        
+        // Load data on page load
+        loadDashboardData();
+        
+        // Function to generate random metric value
+        function generateRandomValue(base, variance) {
+            return Math.round(base + (Math.random() - 0.5) * variance * 2);
+        }
+        
+        // Function to load dashboard data
+        async function loadDashboardData() {
+            try {
+                if (DEMO_MODE) {
+                    // Simulate loading delay
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    
+                    // Generate demo data
+                    const demoData = generateDemoData();
+                    updateDashboard(demoData);
+                    
+                    // Update refresh status
+                    refreshCount++;
+                    refreshStatus.textContent = `Last updated: ${new Date().toLocaleTimeString()} (Refresh #${refreshCount})`;
+                } else {
+                    const response = await fetch(API_ENDPOINT, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    updateDashboard(data);
+                    
+                    // Update refresh status
+                    refreshStatus.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+                }
+            } catch (error) {
+                console.error('Error fetching dashboard data:', error);
+                // Show demo data on error
+                updateDashboard(generateDemoData());
+                refreshStatus.textContent = `Last updated: ${new Date().toLocaleTimeString()} (Demo Mode)`;
+            }
+        }
+        
+        // Generate demo data
+        function generateDemoData() {
+            return {
+                total_users: generateRandomValue(1250, 100),
+                documents_processed: generateRandomValue(3840, 200),
+                jobs_success_rate: 0.85 + Math.random() * 0.1,
+                avg_processing_time: generateRandomValue(2500, 500),
+                queue_depth: generateRandomValue(5, 3),
+                requests_served: generateRandomValue(45, 15),
+                context_hit_rate: 0.75 + Math.random() * 0.2,
+                refusal_rate: 0.02 + Math.random() * 0.05,
+                avg_token_usage: generateRandomValue(450, 50),
+                issues_detected: generateRandomValue(12, 5),
+                steps_generated: generateRandomValue(38, 10),
+                system_health: Math.random() > 0.2 ? 'healthy' : 'degraded',
+                trend_indicators: {
+                    processing_time: Math.random() > 0.5 ? 'decreasing' : 'stable',
+                    success_rate: Math.random() > 0.3 ? 'improving' : 'stable'
+                }
+            };
+        }
+        
+        // Function to update dashboard UI
+        function updateDashboard(data) {
+            // Clear existing metrics
+            metricsGrid.innerHTML = '';
+            
+            // Define metric display info
+            const metricInfo = [
+                { key: 'total_users', title: 'Total Users', description: 'Number of unique users' },
+                { key: 'documents_processed', title: 'Documents Processed', description: 'Total documents processed' },
+                { key: 'jobs_success_rate', title: 'Success Rate', description: 'Percentage of successful jobs' },
+                { key: 'avg_processing_time', title: 'Avg Processing Time (ms)', description: 'Average time to process documents' },
+                { key: 'queue_depth', title: 'Queue Depth', description: 'Current number of pending jobs' },
+                { key: 'requests_served', title: 'Requests (Last Hour)', description: 'Number of requests in last hour' },
+                { key: 'context_hit_rate', title: 'Context Hit Rate', description: 'Rate of successful RAG retrievals' },
+                { key: 'refusal_rate', title: 'Refusal Rate', description: 'Rate of AI refusals' },
+                { key: 'avg_token_usage', title: 'Avg Token Usage', description: 'Average tokens used per request' },
+                { key: 'issues_detected', title: 'Issues Detected (Last Hour)', description: 'Issues found in documents' },
+                { key: 'steps_generated', title: 'Steps Generated (Last Hour)', description: 'Steps generated for users' }
+            ];
+            
+            // Create metric cards
+            metricInfo.forEach(info => {
+                if (data.hasOwnProperty(info.key)) {
+                    const value = data[info.key];
+                    const card = document.createElement('div');
+                    card.className = 'metric-card';
+                    
+                    // Format the value appropriately
+                    let formattedValue;
+                    if (typeof value === 'number') {
+                        if (info.key.includes('rate')) {
+                            formattedValue = `${(value * 100).toFixed(1)}%`;
+                        } else if (info.key.includes('time')) {
+                            formattedValue = `${Math.round(value)}ms`;
+                        } else {
+                            formattedValue = Math.round(value).toString();
+                        }
+                    } else {
+                        formattedValue = String(value);
+                    }
+                    
+                    card.innerHTML = `
+                        <div class="metric-title">${info.title}</div>
+                        <div class="metric-value">${formattedValue}</div>
+                        <div class="metric-description">${info.description}</div>
+                    `;
+                    
+                    metricsGrid.appendChild(card);
+                }
+            });
+            
+            // Update health indicator
+            const health = data.system_health || 'unknown';
+            healthStatus.textContent = health.charAt(0).toUpperCase() + health.slice(1);
+            healthStatus.className = `health-indicator ${health}`;
+            
+            // Update trend indicators
+            const trends = data.trend_indicators || {};
+            let trendsHtml = '';
+            
+            const trendLabels = {
+                'processing_time': 'Processing Time',
+                'success_rate': 'Success Rate',
+                'decreasing': 'Decreasing',
+                'increasing': 'Increasing',
+                'improving': 'Improving',
+                'declining': 'Declining',
+                'stable': 'Stable',
+                'insufficient_data': 'Insufficient Data'
+            };
+            
+            for (const [key, value] of Object.entries(trends)) {
+                const displayKey = trendLabels[key] || key;
+                const displayValue = trendLabels[value] || value;
+                
+                const trendClass = value === 'increasing' || value === 'improving' ? 'trend-up' : 
+                                  value === 'decreasing' || value === 'declining' ? 'trend-down' : 'trend-stable';
+                const trendSymbol = value === 'increasing' || value === 'improving' ? '↑' : 
+                                   value === 'decreasing' || value === 'declining' ? '↓' : '●';
+                
+                trendsHtml += `<div class="trend-item"><strong>${displayKey}:</strong> <span class="${trendClass}">${trendSymbol} ${displayValue}</span></div>`;
+            }
+            trendsList.innerHTML = trendsHtml || '<div class="no-data">No trend data available</div>';
+        }
+        
+        // Function to toggle auto-refresh
+        function toggleAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+                refreshLiveBtn.textContent = '▶️ Auto-refresh (5s)';
+                refreshLiveBtn.classList.remove('active');
+            } else {
+                autoRefreshInterval = setInterval(loadDashboardData, 5000);
+                refreshLiveBtn.textContent = '⏹️ Stop Auto-refresh';
+                refreshLiveBtn.classList.add('active');
+            }
+        }
+
+        // Initialize dashboard
+        console.log("Judge Dashboard initialized");
+        console.log("Demo mode:", DEMO_MODE ? "Enabled" : "Disabled");
+    </script>
+</body>
+</html>

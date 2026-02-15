@@ -1,0 +1,50 @@
+# Architecture Diagram Description
+
+## AI Bureaucracy Simplifier Architecture
+
+```
+[User Browser]
+      |
+      | (Upload document)
+      v
+[Frontend - S3 Hosted]
+      |
+      | (POST /simplify)
+      v
+[API Gateway]
+      |
+      | (Trigger Lambda)
+      v
+[AWS Lambda - Processing]
+      |
+      | (RAG Query)
+      v
+[Knowledge Base - FAISS]
+      |
+      | (Bedrock API)
+      v
+[AWS Bedrock - Claude]
+      |
+      | (Response)
+      v
+[Lambda Response]
+      |
+      | (Results to Frontend)
+      v
+[User Browser - Display Results]
+
+## Supporting Services:
+- S3: Static hosting, temp file storage
+- SQS: Job queue (async processing)
+- CloudWatch: Logging & monitoring
+- IAM: Access control
+```
+
+## Data Flow:
+1. User uploads document via frontend
+2. Frontend validates consent and sends to API Gateway
+3. Lambda processes request, validates privacy
+4. RAG system retrieves relevant context
+5. Bedrock generates simplified response
+6. Results returned to frontend with explainability
+7. Judge dashboard provides observability
